@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  repos     Repository[]
+  createdAt DateTime @default(now())
+}
+
+model Repository {
+  id        String   @id @default(uuid())
+  owner     String
+  name      String
+  users     User[]
+  reviews   Review[]
+  createdAt DateTime @default(now())
+
+  @@unique([owner, name])
+}
+
+model Review {
+  id           String     @id @default(uuid())
+  repositoryId String
+  repository   Repository @relation(fields: [repositoryId], references: [id])
+  prNumber     Int
+  commitSha    String
+  findings     Finding[]
+  createdAt    DateTime   @default(now())
+}
+
+model Finding {
+  id          String   @id @default(uuid())
+  reviewId    String
+  review      Review   @relation(fields: [reviewId], references: [id])
+  ruleId      String
+  rule        Rule     @relation(fields: [ruleId], references: [id])
+  file        String
+  line        Int
+  message     String
+  severity    String
+  createdAt   DateTime @default(now())
+}
+
+model Rule {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String
+  findings    Finding[]
+}
